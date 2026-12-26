@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { normalize, similarity, trip } from '../logic.js';
+import { normalize, similarity, trip } from '../src/lib/logic.js';
 // expected.json was produced by the original Python functions
 const x = JSON.parse(readFileSync(new URL('./expected.json', import.meta.url)));
 test('typo clean-up and similarity match Meenmora', () => {

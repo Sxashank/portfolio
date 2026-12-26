@@ -2,20 +2,23 @@
 
 My projects, research and resume, in two themes: a soft 3D professional one, and a block world you can walk around.
 
-Plain HTML, CSS and JavaScript with [three.js](https://threejs.org) included, so there is no build step.
+Built with React, Vite, Tailwind CSS, Motion and three.js.
 
 ```bash
-python -m http.server 4173
+npm install
+npm run dev
 ```
 
-Then open `http://localhost:4173`. Run the tests with `npm test`.
+`npm run build` makes the production site in `dist/`, and `npm test` checks the calculators against the original Python.
 
-- `index.html`, `app.js`, `soft.js`: professional theme
-- `minecraft.html`, `craft/`: Minecraft theme
-- `resume.html`, `resume/`: resume in both looks
-- `posts.js`, `blog.html`: blog, shown in both themes
-- `fireline/`: Fire Line, a wildfire game you play against a planner
+| Folder | What's inside |
+|---|---|
+| `src/pages` | Home, resume, blog post, Fire Line, Minecraft |
+| `src/three` | The 3D name, the project objects and the particles |
+| `src/craft` | The Minecraft world |
+| `src/fireline` | The wildfire simulator and its planner |
+| `src/data` | Projects, resume and blog posts. Edit these to change the text |
 
-To deploy on Vercel, import this repository, choose "Other" as the framework and leave the build command empty.
+On Vercel, import the repository and deploy. `vercel.json` sets everything, including redirects from the old `.html` addresses.
 
 The Minecraft theme is fan-made with original textures. It is not an official Minecraft product and is not approved by or associated with Mojang or Microsoft.

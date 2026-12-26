@@ -1,0 +1,11 @@
+{
+  "framework": "vite",
+  "redirects": [
+    { "source": "/index.html", "destination": "/" },
+    { "source": "/resume.html", "destination": "/resume" },
+    { "source": "/minecraft.html", "destination": "/minecraft" },
+    { "source": "/blog.html", "destination": "/blog/where-i-am" },
+    { "source": "/fireline/:path*", "destination": "/fire-line" }
+  ],
+  "rewrites": [{ "source": "/((?!assets/).*)", "destination": "/index.html" }]
+}
