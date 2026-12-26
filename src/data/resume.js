@@ -1,4 +1,9 @@
 // One source for the interactive resume, the printable page and the PDF.
+export const SUMMARY = {
+  head: 'I build the backend parts that have to be right: money, permissions and memory.',
+  body: 'I’m a third-year IT student at IIIT Allahabad and a backend intern at Adainsys, where I work on the accounting engine of an ERP. On my own time I build AI tools that run on your device and show where their answers come from.',
+  paper: 'Backend engineer and third-year IT student at IIIT Allahabad. Builds accounting APIs for a multi-tenant ERP at Adainsys, and AI tools that show their sources. Looking for a summer 2027 internship in software or AI.',
+};
 export const SKILLS = ['Python', 'FastAPI', 'PostgreSQL', 'ERP', 'React', 'Node.js', 'Machine learning', 'Retrieval and RAG', 'Security', 'JavaScript', 'Simulation', 'Testing', 'Teamwork'];
 export const ENTRIES = [
   { type: 'Work', title: 'Adainsys', role: 'Backend Engineer Intern', when: 'June 2026 to now', points: [

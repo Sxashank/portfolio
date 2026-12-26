@@ -18,10 +18,11 @@ export function letters(canvas, word, font, { color = '#d3202b', depth = .2, bev
   const L = [...word].map((c, i) => { const m = new THREE.Mesh(geo[c], [front, side]); m.castShadow = m.receiveShadow = true; return { m, w: font.glyphs[c].w * k, i, a: 0, b: 0, spin: 0, lift: 0 }; }); let go = 0, born;
   const s = stage(canvas, (s, t) => {
     born ??= t; const R = rows(s.W, s.H), per = Math.ceil(L.length / R), widths = Array.from({ length: R }, (_, r) => L.slice(r * per, r * per + per).reduce((n, l) => n + l.w + track, -track));
-    const h = Math.min(s.W * fill / Math.max(...widths), s.H * tall / R); s.light(s.W / 2, -s.H * .35, s.W * .62);
+    const h = Math.min(s.W * fill / Math.max(...widths), (s.H - 76) * tall / R), mid = Math.max(s.H * top(s.W, s.H), 80 + R * h * 1.07 / 2); // never under the menu
+    s.light(s.W / 2, -s.H * .35, s.W * .62);
     L.forEach(l => {
       const r = Math.floor(l.i / per), row = L.slice(r * per, r * per + per), before = row.slice(0, l.i % per).reduce((n, o) => n + o.w + track, 0);
-      const x = s.W / 2 + (before + l.w / 2 - widths[r] / 2) * h, y = -s.H * top(s.W, s.H) - (r - (R - 1) / 2) * h * 1.07, q = calm ? 1 : clamp((t - born - l.i * .055) / 1), e = 1 - Math.pow(1 - q, 4);
+      const x = s.W / 2 + (before + l.w / 2 - widths[r] / 2) * h, y = -mid - (r - (R - 1) / 2) * h * 1.07, q = calm ? 1 : clamp((t - born - l.i * .055) / 1), e = 1 - Math.pow(1 - q, 4);
       const dx = (s.px - x) / h, dy = (s.py - y) / h, near = Math.exp(-(dx * dx + dy * dy) * 1.1); // letters turn to face the pointer
       l.a += (clamp(-dy, -1, 1) * near * .5 - l.a) * .12; l.b += (clamp(dx, -1, 1) * near * .75 + s.mx * .1 - l.b) * .12; l.lift += (near - l.lift) * .12; l.spin *= .94;
       l.m.position.set(x + (x - s.W / 2) * go * .9, y - (1 - e) * h * 1.25, go * 420 + l.lift * h * .12); l.m.scale.setScalar(h); l.m.rotation.set(l.a - (1 - e) * .9, l.b + l.spin, 0); l.at = [x, y, h];

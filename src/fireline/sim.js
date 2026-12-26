@@ -114,9 +114,9 @@ export const worldLuck = (g, i) => ({
   scan: (k, x) => luck(g.seed, 1, i, g.turn, k, x), drop: c => luck(g.seed, 2, i, g.turn, c), spread: s => (c, d) => luck(g.seed, 3, i, g.turn * STEPS + s, c, d),
 });
 export function burnStep(g, s) { g.regions.forEach((r, i) => spread(r, worldLuck(g, i).spread(s))); }
-export function planTurn(g, name) {
+export function planTurn(g, name, onStep) {
   const log = [], plan = PLANNERS[name](g);
   plan.forEach(([u, m], i) => { const w = worldLuck(g, i); act(g.regions[i], g.cam, u, m, w.scan, (_, c) => w.drop(c), log); });
-  for (let s = 0; s < STEPS; s++) burnStep(g, s); g.turn++; return log;
+  for (let s = 0; s < STEPS; s++) { burnStep(g, s); onStep?.(); } g.turn++; return log;
 }
 export function play(seed, cam, name) { const g = newGame(seed, cam); while (g.turn < TURNS) planTurn(g, name); return g; }

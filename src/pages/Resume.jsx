@@ -1,12 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { motion } from 'motion/react';
-import { ENTRIES, FACTS, SKILLS } from '../data/resume.js';
+import { AudioLines, Bike, Building2, Flame, Radar, StickyNote, Trees, Vault } from 'lucide-react';
+import { ENTRIES, FACTS, SKILLS, SUMMARY } from '../data/resume.js';
 import { CRAFT, PRO, curtain } from '../lib/curtain.js';
 import './resume.css';
 
 const uses = k => ENTRIES.reduce((n, e) => n + e.points.filter(p => p[1].includes(k)).length, 0), many = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 const Title = ({ e }) => e.href ? <a href={e.href}>{e.title}</a> : e.title;
+const LOOK = { Adainsys: [Building2, '#2a5db0'], 'Fire Line': [Flame, '#d3202b'], Meenmora: [StickyNote, '#c98208'], 'AI Meeting Assistant': [AudioLines, '#2a5db0'], 'NetOps IDS': [Radar, '#16233c'], SecureVault: [Vault, '#2f7a5b'] }, icon = e => LOOK[e.title] || (e.title.startsWith('When') ? [Trees, '#2f7a5b'] : [Bike, '#c98208']);
+const BIG = { Adainsys: [['25+', 'APIs'], ['10+', 'ERP modules'], ['30%', 'faster responses'], ['20+', 'pull requests']], 'NetOps IDS': [['99%', 'accurate overall'], ['565,576', 'test flows']], 'When Does Central Coordination Pay Off?': [['17', 'fewer cells burned'], ['6', 'methods compared']] };
+/** Makes the figures in a sentence stand out. */
+const Figures = ({ t }) => t.split(/(\b\d[\d,.]*\d?(?:\+|%)?(?=[\s.,]))/).map((x, i) => i % 2 && !/^20\d\d$/.test(x) ? <b key={i}>{x}</b> : x);
 const Facts = () => <dl>{FACTS.map(([a, b]) => <div key={a}><dt>{a}</dt><dd>{b}</dd></div>)}</dl>;
 
 const BOOK = ['................', '..dddddddddddd..', '.drrrrrrrrrrrrd.', '.drhhhhhhhhhrrd.', '.drrrrrrrrrrrrd.', '.drrggggggggrrd.', '.drrgyyyyyygrrd.', '.drrgyyyyyygrrd.', '.drrggggggggrrd.', '.drrrrrrrrrrrrd.', '.drrrrrrrrrrrrd.', '.drrrrrrrrrrrrd.', '.dwwwwwwwwwwwwd.', '.dwppppppppppwd.', '..dddddddddddd..', '................'], INK = { d: '#3b1f12', r: '#8f4b2a', h: '#b5673d', g: '#5c2f1a', y: '#f5d565', w: '#e8dcc0', p: '#c4b48e' };
@@ -23,10 +28,19 @@ function Choose({ onPick }) {
   );
 }
 
+const Intro = () => (
+  <section className="intro">
+    <img src="/assets/face.webp" alt="Sai Shashank smiling in glasses and a white polo" />
+    <div><p className="type">Professional summary</p><h2>{SUMMARY.head}</h2><p>{SUMMARY.body}</p>
+      <ul>{[['Based in', 'Prayagraj, India'], ['Studying', 'B.Tech IT, CGPA 8.15'], ['Looking for', 'Summer 2027 internship']].map(([a, b]) => <li key={a}><span>{a}</span><b>{b}</b></li>)}</ul></div>
+  </section>
+);
+
 function Explore({ pick, setPick }) {
   const hits = e => e.points.filter(p => !pick || p[1].includes(pick)).length, places = ENTRIES.filter(hits).length, order = pick ? [...ENTRIES].sort((a, b) => !hits(a) - !hits(b)) : ENTRIES;
   return (
     <main id="explore">
+      <Intro />
       <aside>
         <h1>What do you need built?</h1>
         <p id="count" role="status">{pick ? `${many(uses(pick), 'example')} of ${pick} in ${many(places, 'place')}.` : 'Pick a skill to see where I’ve used it.'}</p>
@@ -34,7 +48,7 @@ function Explore({ pick, setPick }) {
         <p className="acts"><a className="btn" href="/assets/Sai-Shashank-Resume.pdf" download>Download PDF</a><a href="mailto:saishashankyandra@gmail.com">Email me</a></p>
       </aside>
       <div id="list">
-        {order.map(e => <motion.article layout="position" transition={{ duration: .5, ease: [.16, 1, .3, 1] }} key={e.title} className={hits(e) ? '' : 'none'}><div className="head"><p className="type">{e.type}</p><h2><Title e={e} /></h2><p className="when">{e.role}, {e.when}</p></div><ul>{e.points.map(([t, ks]) => <li key={t} className={!pick ? '' : ks.includes(pick) ? 'on' : 'off'}>{t}</li>)}</ul></motion.article>)}
+        {order.map(e => <motion.article layout="position" transition={{ duration: .5, ease: [.16, 1, .3, 1] }} key={e.title} className={hits(e) ? '' : 'none'}>{(([Icon, c]) => <i className="emblem" style={{ background: c }} aria-hidden="true"><Icon size={26} /></i>)(icon(e))}<div className="head"><p className="type">{e.type}</p><h2><Title e={e} /></h2><p className="when">{e.role}, {e.when}</p></div>{BIG[e.title] && <dl className="big">{BIG[e.title].map(([n, t]) => <div key={t}><dt>{n}</dt><dd>{t}</dd></div>)}</dl>}<ul>{e.points.map(([t, ks]) => <li key={t} className={!pick ? '' : ks.includes(pick) ? 'on' : 'off'}><Figures t={t} /></li>)}</ul></motion.article>)}
         <Facts />
       </div>
     </main>
@@ -45,7 +59,7 @@ const CONTACT = [['saishashankyandra@gmail.com', 'mailto:saishashankyandra@gmail
 /* The one-page version, which is also what prints and what the PDF is made from */
 const Paper = ({ hidden }) => (
   <main id="paper" hidden={hidden}><div className="sheet">
-    <h1>Yandra Sai Shashank</h1><p>Backend engineer. Third-year IT student at IIIT Allahabad, looking for a summer 2027 internship.</p>
+    <h1>Yandra Sai Shashank</h1><p>{SUMMARY.paper}</p>
     <p className="contact">{CONTACT.map(([t, h]) => <a key={t} href={h}>{t}</a>)}</p>
     {[['Work', 'Experience'], ['Project', 'Projects'], ['Research', 'Research']].map(([type, name]) => <div key={type}><h2>{name}</h2>{ENTRIES.filter(e => e.type === type).map(e => <section key={e.title}><div className="line"><h3><Title e={e} /><span> {e.role}</span></h3><span>{e.when}</span></div><ul>{e.points.map(([t]) => <li key={t}>{t}</li>)}</ul></section>)}</div>)}
     <h2>More</h2><Facts />

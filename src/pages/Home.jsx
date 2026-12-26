@@ -5,6 +5,8 @@ import { POSTS } from '../data/posts.js';
 import { MODULES, SKILLS } from '../data/resume.js';
 import { trip } from '../lib/logic.js';
 import { Btn, Go, More, Rise, Row, Scene, Small, Tilt, toMinecraft } from '../ui/kit.jsx';
+import Summary from '../ui/Summary.jsx';
+import { AVERAGE, GAMES, Replay, Steps } from '../ui/Fire.jsx';
 import font from '../data/anton.json';
 
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), smooth = t => t * t * (3 - 2 * t), phone = () => innerWidth < 768;
@@ -27,7 +29,7 @@ function Gate({ onPro }) {
 function Nav() {
   const a = 'py-2.5 hover:text-red';
   return (
-    <header className="face fixed inset-x-[max(2.4vw,8px)] top-2 z-20 flex items-center justify-between gap-5 rounded-[20px] py-1 pr-1.5 pl-4 text-base font-semibold shadow-up md:top-3 md:pl-5.5 md:text-lg">
+    <header className="face fixed inset-x-[max(2.4vw,8px)] top-2 z-20 flex items-center justify-between gap-5 rounded-[20px] py-1 pr-1.5 pl-4 text-base max-[350px]:pl-3 max-[350px]:text-sm font-semibold shadow-up md:top-3 md:pl-5.5 md:text-lg">
       <a href="#top" className={`${a} font-extrabold whitespace-nowrap max-lg:hidden`}>Sai Shashank</a>
       <nav aria-label="Sections" className="flex w-full items-center justify-between gap-[clamp(10px,2.1vw,30px)] lg:w-auto">
         <a className={a} href="#work">Projects</a><a className={a} href="#research">Research</a><a className={`${a} max-lg:hidden`} href="#blog">Blog</a><Go className={a} to="/resume">Resume</Go><a className={a} href="#about">About</a><a className={`${a} max-lg:hidden`} href="#contact">Contact</a>
@@ -56,7 +58,7 @@ function Hero() {
         <motion.p style={{ y: sink, opacity: credits }} className={`${credit} bottom-[calc(4svh+62px)] md:bottom-[calc(7svh+78px)]`}><b className={strong}>Yandra Sai Shashank</b>Backend engineer</motion.p>
         <motion.p style={{ y: sink, opacity: credits }} className={`${credit} bottom-[4svh] md:bottom-[7svh]`}><b className={strong}>IIIT Allahabad, 2028</b>Open to summer 2027 internships</motion.p>
         <motion.div style={{ opacity: shade }} className="pointer-events-none absolute inset-0 bg-snow" />
-        <motion.p style={{ opacity: next, scale: nextScale }} className="pointer-events-none absolute inset-0 grid place-content-center px-[5vw] text-center font-show text-[clamp(50px,9.4vw,160px)] leading-[1.02] uppercase">Here's what I've built</motion.p>
+        <motion.p style={{ opacity: next, scale: nextScale }} className="pointer-events-none absolute inset-0 grid place-content-center px-[5vw] text-center font-show text-[clamp(50px,9.4vw,160px)] leading-[1.02] uppercase">Nice to meet you</motion.p>
       </div>
     </section>
   );
@@ -75,9 +77,9 @@ function Work() {
       </nav>
       {PROJECTS.map((p, i) => (
         <article key={p.id} id={p.id} ref={el => { cards.current[i] = el; }} className="pointer-events-none relative flex scroll-mt-[-60px] items-start px-2.5 pt-[60svh] pb-6.5 md:block md:min-h-[125svh] md:scroll-mt-[-86px] md:px-[max(5vw,18px)] md:py-0">
-          <div className="face pointer-events-auto w-full rounded-[28px] px-5.5 pt-5 pb-6 shadow-up md:pointer-events-none md:sticky md:top-0 md:flex md:min-h-svh md:w-[min(46vw,660px)] md:flex-col md:justify-center md:bg-none md:p-0 md:shadow-none">
-            <h2 className="font-show text-[clamp(50px,8.2vw,136px)] leading-[.98] uppercase">{p.name}</h2>
-            <p className="mt-3 max-w-[22em] text-[clamp(20px,2vw,28px)] leading-snug font-semibold text-balance md:mt-6">{p.line}</p>
+          <div className="face pointer-events-auto w-full rounded-[28px] px-5.5 pt-5 pb-6 shadow-up md:pointer-events-none md:sticky md:top-0 md:flex md:min-h-svh md:w-[min(46vw,660px)] md:flex-col md:justify-center md:bg-none md:p-0 md:pt-16 md:shadow-none">
+            <h2 className="font-show text-[clamp(46px,min(8.2vw,24svh),190px)] leading-[.98] uppercase">{p.name}</h2>
+            <p className="mt-3 max-w-[22em] text-[clamp(20px,2vw,42px)] leading-snug font-semibold text-balance md:mt-6">{p.line}</p>
             <p className="mt-3 text-base text-mute md:mt-4">{p.tech}</p>
             <Row className="mt-5! md:pointer-events-auto">{p.live && <Btn to={p.live}>{p.liveText}</Btn>}{p.code && <Btn to={p.code}>See the code</Btn>}</Row>
           </div>
@@ -99,13 +101,21 @@ function Research() {
   const [k, setK] = useState(2), [, values, note] = CAMERAS[k];
   return (
     <section id="research" className="band">
-      <h2 className="h-xl">How do you fight a wildfire you can't fully see?</h2>
+      <h2 className="h-xl max-w-[16em]">How do you fight a wildfire you can't fully see?</h2>
       <div className={TWO}>
         <Rise>
-          <p className="lead max-w-[58ch]">A central agency splits a limited budget between regions. In each region, drones choose between looking for fire and dropping water on it. Every look means fewer drops.</p>
-          <p className={P}>With two teammates, I studied when a central planner is worth it. Ours sets each region's budget by imagining many possible fires and playing each one to the end.</p>
-          <p className={P}>With a wide, clear camera, planning one step at a time worked just as well. With a narrow, noisy one, planning to the end saved about 17 cells on average in our 40 runs, and contained 20% of fires instead of 12%.</p>
-          <Row><Btn to="/assets/wildfire-report.pdf">Read the report (PDF)</Btn><More to="/fire-line">Try to beat the planner</More></Row>
+          <p className="lead max-w-[58ch]">You split a small budget: some of it on looking, the rest on water. My planner imagines how the fire could spread, plays each future to the end, and picks the split that loses the fewest trees.</p>
+          <Steps />
+          <Small>The replay is one ordinary fire from my simulator, with a clear camera. Over {GAMES} such fires, {AVERAGE[0]} trees were lost on average with nobody acting, and {AVERAGE[1]} with the planner.</Small>
+        </Rise>
+        <Tilt className={PANEL} by={1.5}><Replay /></Tilt>
+      </div>
+      <div className={`${TWO} mt-[clamp(56px,7vw,110px)]!`}>
+        <Rise>
+          <h3 className="h-md">When is a central planner worth it?</h3>
+          <p className="mt-6 flex items-end gap-5"><b className="font-show text-[clamp(96px,12vw,190px)] leading-[.86] font-normal text-red">17</b><span className="lead max-w-[13em] pb-2">fewer cells burned on average, when the camera is narrow and noisy</span></p>
+          <p className={P}>That's against planning one step at a time, over our 40 runs. With a wide, clear camera the two tie, so the extra planning buys nothing.</p>
+          <Row><Btn to="/fire-line">Try to beat the planner</Btn><More to="/assets/wildfire-report.pdf">Read the report (PDF)</More></Row>
           <Small>“When Does Central Coordination Pay Off?” Course research with Vinesh Suravarapu and Manish Mote, IIIT Allahabad, November 2026. Two 10 by 10 grids, 40 paired runs per camera. The 95% range on that 17 is 2 to 31.</Small>
         </Rise>
         <Tilt className={PANEL}>
@@ -119,28 +129,32 @@ function Research() {
   );
 }
 
-const FIELDS = [['fare', 'Fare (₹)', 180, 0], ['commission', 'Commission (%)', 25, 0, 100], ['pickup', 'Pickup, unpaid (km)', 2.5, 0], ['distance', 'Trip (km)', 6, 0], ['minutes', 'Total time (min)', 28, 1], ['fuel', 'Fuel (₹ per litre)', 95, 0]], rs = n => (n < 0 ? '−₹' : '₹') + Math.abs(Math.round(n)).toLocaleString('en-IN');
+const FIELDS = [['fare', 'Fare', 180, 20, 600, 5, v => '₹' + v], ['commission', 'Commission', 25, 0, 40, 1, v => v + '%'], ['pickup', 'Unpaid pickup', 2.5, 0, 10, .5, v => v + ' km'], ['distance', 'Trip', 6, 1, 30, .5, v => v + ' km'], ['minutes', 'Total time', 28, 5, 120, 1, v => v + ' min'], ['fuel', 'Fuel, a litre', 95, 60, 130, 1, v => '₹' + v]], rs = n => (n < 0 ? '−₹' : '₹') + Math.abs(Math.round(n)).toLocaleString('en-IN');
 function Gig() {
-  const [v, setV] = useState(() => Object.fromEntries(FIELDS.map(([k, , d]) => [k, String(d)]))), ok = FIELDS.every(([k, , , min, max]) => v[k] !== '' && +v[k] >= min && (max == null || +v[k] <= max));
-  const r = ok && trip(Object.fromEntries(Object.entries(v).map(([k, x]) => [k, +x]))), parts = r && [['Driver keeps', Math.max(r.net, 0), '#2a5db0'], ['Platform', r.fee, '#d3202b'], ['Fuel', r.fuelCost, '#f2a71b'], ['Wear', r.wear, '#7d8ba3']];
+  const [v, setV] = useState(() => Object.fromEntries(FIELDS.map(([k, , d]) => [k, d])));
+  const r = trip(v), parts = [['Driver keeps', Math.max(r.net, 0), '#2a5db0'], ['Platform', r.fee, '#d3202b'], ['Fuel', r.fuelCost, '#f2a71b'], ['Wear', r.wear, '#7d8ba3']];
   return (
     <section id="gig" className="band pt-0!">
       <h2 className="h-xl">What does a gig driver really keep?</h2>
       <div className={TWO}>
         <Rise>
-          <p className="lead max-w-[58ch]">I compared Rapido, Uber, Ola, Swiggy and Zomato. Drivers see gross pay of about ₹170 an hour. One study I cite puts what's left after costs near ₹75.</p>
-          <p className={P}>No platform in the study shows drivers that second number, so I built a calculator that does. In my model, a flat subscription instead of commission is worth about ₹50 an hour to an auto driver.</p>
+          <div className="grid gap-4" role="img" aria-label="Of about 170 rupees an hour in gross pay, near 75 is left after costs">
+            {[['The app shows', 170, 'from-[#3b74cf] to-[#214a90] text-white'], ['The driver keeps', 75, 'from-[#ffd071] to-[#f0a01a]']].map(([n, v, c], i) => <motion.div key={n} initial={{ width: '34%' }} whileInView={{ width: i ? '58%' : '100%' }} viewport={{ once: true, amount: .8 }} transition={{ duration: 1, delay: i * .25, ease: [.16, 1, .3, 1] }} className={`flex min-w-fit items-end justify-between gap-5 rounded-[26px] bg-linear-to-b px-6 py-4.5 whitespace-nowrap shadow-[inset_0_3px_3px_#fff6,inset_0_-5px_8px_#0b1a3633,0_16px_24px_-12px_#16233c99] ${c}`}><span className="pb-1 font-semibold">{n}</span><b className="font-show text-[clamp(44px,5vw,76px)] leading-none font-normal">₹{v}</b></motion.div>)}
+          </div>
+          <p className="lead mt-7 max-w-[58ch]">That's per hour. I compared Rapido, Uber, Ola, Swiggy and Zomato, and none of them shows drivers the second number. So I built a calculator that does.</p>
+          <p className={P}>In my model, a flat subscription instead of commission is worth about ₹50 an hour to an auto driver.</p>
           <Row><Btn to="/assets/gig-economy-case-study.pdf">Read the case study (PDF)</Btn><More to="https://github.com/Sxashank/case-study">Data and code</More></Row>
-          <Small>October 2026. Desk research from filings and press reports. The ₹50 figure is modelled, not measured.</Small>
+          <Small>October 2026. Desk research from filings and press reports. ₹170 and ₹75 come from different sources, so treat the gap as a rough guide. The ₹50 is modelled, not measured.</Small>
         </Rise>
         <Tilt className={PANEL}>
           <form aria-label="Trip calculator" onSubmit={e => e.preventDefault()}>
-            <div className="grid grid-cols-2 gap-4">{FIELDS.map(([k, label, , min, max]) => <label key={k} className="text-[15px] font-semibold">{label}<input type="number" step="any" min={min} max={max} value={v[k]} onChange={e => setV({ ...v, [k]: e.target.value })} className="mt-1.5 block min-h-12.5 w-full rounded-[15px] bg-[#e6ecf5] px-4 py-1.5 text-lg font-normal shadow-in" /></label>)}</div>
-            <output className="mt-7 block">{r ? <>
-              <strong className="block text-[clamp(32px,3.6vw,52px)] leading-none font-black tracking-tight">{r.net < 0 ? `Loses ${rs(-r.net)}` : `Keeps ${rs(r.net)} of ${rs(+v.fare)}`}</strong><span>{rs(r.perHour)} an hour, before any waiting time</span>
+            <h3 className="h-md mb-3">Move a slider, see one trip</h3>
+            <div className="grid gap-x-7 gap-y-1 sm:grid-cols-2">{FIELDS.map(([k, label, , min, max, step, show]) => <label key={k} className="block font-semibold"><span className="flex justify-between gap-3">{label}<b className="font-extrabold tabular-nums">{show(v[k])}</b></span><input type="range" min={min} max={max} step={step} value={v[k]} aria-valuetext={show(v[k])} onChange={e => setV({ ...v, [k]: +e.target.value })} className="slide" style={{ '--v': (v[k] - min) / (max - min) }} /></label>)}</div>
+            <output className="mt-6 block">
+              <strong className="block text-[clamp(32px,3.6vw,52px)] leading-none font-black tracking-tight">{r.net < 0 ? `Loses ${rs(-r.net)}` : `Keeps ${rs(r.net)} of ${rs(v.fare)}`}</strong><span>{rs(r.perHour)} an hour, before any waiting time</span>
               <div aria-hidden="true" className="relative mt-4.5 mb-3.5 flex h-8.5 overflow-hidden rounded-full shadow-[0_8px_14px_-5px_#54698c80] after:absolute after:inset-0 after:rounded-full after:shadow-[inset_0_4px_4px_#fff8,inset_0_-6px_8px_#0b1a3640]">{parts.map(([n, a, c]) => <motion.i key={n} initial={false} animate={{ flexGrow: a }} style={{ background: c, flexBasis: 0 }} />)}</div>
               <div className="flex flex-wrap gap-x-4.5 gap-y-1 text-[15px]">{parts.map(([n, a, c]) => <span key={n}><i className="mr-1.5 inline-block size-3 rounded-full" style={{ background: c }} />{n} {rs(a)}</span>)}</div>
-            </> : <p>Fill in every box with zero or more. Time needs at least 1 minute, and commission can be at most 100%.</p>}</output>
+            </output>
             <p className="mt-4 text-[15px] text-mute">Assumes 25 km per litre and ₹1.5 per km of wear.</p>
           </form>
         </Tilt>
@@ -227,7 +241,7 @@ export default function Home() {
       <div inert={ask}>
         <a href="#work" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-4 focus:z-30 focus:rounded-lg focus:bg-white focus:p-3">Skip to projects</a>
         <Nav />
-        <main><Hero /><Work /><Experience /><Research /><Gig /><Blog /><ResumeBand /><About /></main>
+        <main><Hero /><Summary /><Work /><Experience /><Research /><Gig /><Blog /><ResumeBand /><About /></main>
         <footer id="contact" className="band bg-linear-160 from-[#3b74cf] to-[#214a90] text-white"><h2 className="h-xl max-w-[12em]">Got an internship or a hard data problem?</h2><Row><Btn to={LINKS.email}>Email me</Btn><More to={LINKS.github}>GitHub</More><More to={LINKS.linkedin}>LinkedIn</More><More to={LINKS.instagram}>Instagram</More></Row></footer>
       </div>
     </>
