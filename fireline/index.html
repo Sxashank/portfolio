@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fire Line: beat a wildfire planner</title>
+<meta name="description" content="Two forests, one hidden fire in each, and never enough water. Play against the planner from my wildfire research.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders:opsz,wght@10..72,500..900&family=Figtree:wght@400..700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><a href="../index.html#research">Back to Sai Shashank</a><a href="https://github.com/Sxashank">GitHub</a></header>
+<main>
+  <div class="intro">
+    <h1>Fire Line</h1>
+    <p class="lead">There is one hidden fire in each forest. You have 8 points a turn to find it and stop it. Then see what my research planner does with the same fire.</p>
+    <ol class="how">
+      <li><b>Scan</b> to look for fire. Orange means the camera thinks it sees fire.</li>
+      <li><b>Drop water</b> to put out a cell, or to wet it so fire can't enter for 3 steps.</li>
+      <li><b>End the turn</b> and the fire moves 5 steps. You get 6 turns.</li>
+    </ol>
+  </div>
+  <div class="setup">
+    <div class="pick" id="cams" role="group" aria-label="Camera"></div>
+    <button id="fresh" type="button">New fire</button>
+  </div>
+  <div class="hud"><p id="turn"></p><div id="points" role="img"></div>
+    <div class="pick" id="tools" role="group" aria-label="Tool"></div></div>
+  <div class="boards" id="boards"></div>
+  <p id="say" role="status"></p>
+  <div class="go"><button id="end" type="button" class="main">End turn</button><label><input type="checkbox" id="hint"> Show the best guess of where the fire is</label></div>
+  <section id="result" hidden></section>
+  <section class="about">
+    <h2>What's behind it</h2>
+    <p>The planner tries every way to split the points, imagines 32 possible fires that fit what it has seen, plays each one to the end, and picks the split that burns least. It never sees the real fire either.</p>
+    <p>I wrote this simulator again from the rules in my <a href="../assets/wildfire-report.pdf">course research report</a> with Vinesh Suravarapu and Manish Mote. It is a separate version, so its scores will not match the report exactly.</p>
+  </section>
+</main>
+<script type="module" src="game.js"></script>
+</body>
+</html>

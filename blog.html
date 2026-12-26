@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blog, Sai Shashank</title>
+<meta name="description" content="Where I am, what I'm working towards, and why I'm making videos about it.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..900&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="reading">
+<header class="nav"><a href="index.html">Sai Shashank</a><nav><a href="index.html#blog">All posts</a></nav></header>
+<main><article id="post"></article><nav class="more" id="more" aria-label="More posts"></nav></main>
+<noscript><p>This page needs JavaScript.</p></noscript>
+<script type="module">
+import { POSTS } from './posts.js';
+const el = (t, x, c) => { const n = document.createElement(t); if (x) n.textContent = x; if (c) n.className = c; return n; };
+const show = () => {
+  const p = POSTS.find(p => p.id === location.hash.slice(1)) || POSTS[0]; document.title = `${p.title}, Sai Shashank`;
+  document.getElementById('post').replaceChildren(el('p', p.date, 'date'), el('h1', p.title), ...p.body.map(t => t.startsWith('## ') ? el('h2', t.slice(3)) : el('p', t)));
+  document.getElementById('more').replaceChildren(...POSTS.filter(x => x !== p).map(x => { const a = el('a', null, 'post'); a.href = '#' + x.id; a.append(el('b', x.title), x.short); return a; }));
+  scrollTo(0, 0);
+};
+addEventListener('hashchange', show); show();
+</script>
+</body>
+</html>

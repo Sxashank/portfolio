@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yandra Sai Shashank</title>
+<meta name="description" content="Backend engineer and IT student at IIIT Allahabad. Projects in retrieval, network security and audio, and research on wildfire response and India's gig economy.">
+<meta property="og:title" content="Yandra Sai Shashank, backend engineer">
+<meta property="og:description" content="Projects in retrieval, network security and audio, and research on wildfire response and gig drivers' real pay.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..900&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/"}}</script>
+<script>/* Ask which theme once per visit. Links to a section go straight there. */
+try { if (!sessionStorage.theme && !location.hash) document.documentElement.classList.add('ask') } catch (e) {}</script>
+</head>
+<body>
+<section id="gate" role="dialog" aria-modal="true" aria-labelledby="gateq">
+  <h2 id="gateq">How do you want to look around?</h2>
+  <button type="button" id="gopro"><img src="assets/theme-pro.webp" alt=""><span><b>Professional</b>Quick to read</span></button>
+  <button type="button" id="gocraft"><img src="assets/theme-craft.webp" alt=""><span><b>Minecraft</b>Walk around and explore</span></button>
+</section>
+<a class="skip" href="#work">Skip to projects</a>
+<header class="nav"><a href="#top">Sai Shashank</a><nav aria-label="Sections"><a href="#work">Projects</a><a href="#research">Research</a><a class="wide" href="#blog">Blog</a><a href="#resume">Resume</a><a href="#about">About</a><a class="wide" href="#contact">Contact</a><a class="swap" id="swap" href="minecraft.html" aria-label="Switch to Minecraft theme"><i></i><span>Minecraft</span></a></nav></header>
+<main>
+<section class="open" id="top"><div class="stage">
+  <img class="view" id="back" src="assets/hero.webp" width="1171" height="2083" alt="Sai Shashank in a scarf, looking out at snowy mountains" fetchpriority="high">
+  <h1 class="name" id="name" aria-label="Shashank"></h1>
+  <canvas id="letters" aria-hidden="true"></canvas>
+  <img class="view" id="front" src="assets/hero-front.webp" width="1171" height="2083" alt="">
+  <div class="foot"></div>
+  <div class="shade" id="shade"></div>
+  <p class="credit l"><b>Yandra Sai Shashank</b>Backend engineer</p>
+  <p class="credit r"><b>IIIT Allahabad, 2028</b>Open to summer 2027 internships</p>
+  <p class="next" id="next">Here's what I've built</p>
+</div></section>
+
+<section class="work" id="work" aria-label="Projects">
+  <canvas id="field" aria-hidden="true"></canvas>
+  <nav class="jump" id="jump" aria-label="Jump to a project"></nav>
+  <div id="projects"></div>
+</section>
+
+<section class="band fire" id="research">
+  <h2>How do you fight a wildfire you can't fully see?</h2>
+  <div class="two">
+    <div>
+      <p class="lead">A central agency splits a limited budget between regions. In each region, drones choose between looking for fire and dropping water on it. Every look means fewer drops.</p>
+      <p>With two teammates, I studied when a central planner is worth it. Ours sets each region's budget by imagining many possible fires and playing each one to the end. The local crews then act on their best guess of where the fire is.</p>
+      <p>With a wide, clear camera, planning one step at a time worked just as well. With a narrow, noisy one, planning to the end saved about 17 cells on average in our 40 runs, and contained 20% of fires instead of 12%. It also learned to spend less on a fire it was going to lose.</p>
+      <p class="acts"><a class="btn" href="assets/wildfire-report.pdf">Read the report (PDF)</a><a href="fireline/index.html">Try to beat the planner</a></p>
+      <p class="small">“When Does Central Coordination Pay Off?” Course research with Vinesh Suravarapu and Manish Mote, IIIT Allahabad, November 2026. Two 10 by 10 grids, 40 paired runs per camera. The 95% range on that 17 is 2 to 31.</p>
+    </div>
+    <div class="burn">
+      <h3>Cells burned, on average</h3>
+      <div class="pick" id="pick" role="group" aria-label="Camera quality"></div>
+      <div class="bars" id="bars" aria-live="polite"></div>
+      <p class="small" id="burnnote"></p>
+    </div>
+  </div>
+</section>
+
+<section class="band study" id="gig">
+  <h2>What does a gig driver really keep?</h2>
+  <div class="two">
+    <div>
+      <p class="lead">I compared Rapido, Uber, Ola, Swiggy and Zomato. Drivers see gross pay of about ₹170 an hour. One study I cite puts what's left after costs near ₹75.</p>
+      <p>No platform in the study shows drivers that second number, so I built a calculator that does. In my model, a flat subscription instead of commission is worth about ₹50 an hour to an auto driver.</p>
+      <p class="acts"><a class="btn" href="assets/gig-economy-case-study.pdf">Read the case study (PDF)</a><a href="https://github.com/Sxashank/case-study">Data and code</a></p>
+      <p class="small">October 2026. Desk research from filings and press reports. The ₹50 figure is modelled, not measured.</p>
+    </div>
+    <form id="trip" aria-label="Trip calculator">
+      <div class="inputs">
+        <label>Fare (₹)<input id="fare" type="number" min="0" step="any" value="180"></label>
+        <label>Commission (%)<input id="commission" type="number" min="0" max="100" step="any" value="25"></label>
+        <label>Pickup, unpaid (km)<input id="pickup" type="number" min="0" step="any" value="2.5"></label>
+        <label>Trip (km)<input id="distance" type="number" min="0" step="any" value="6"></label>
+        <label>Total time (min)<input id="minutes" type="number" min="1" step="any" value="28"></label>
+        <label>Fuel (₹ per litre)<input id="fuel" type="number" min="0" step="any" value="95"></label>
+      </div>
+      <output id="result"></output>
+      <p class="small">Assumes 25 km per litre and ₹1.5 per km of wear.</p>
+    </form>
+  </div>
+</section>
+
+<section class="band blog" id="blog">
+  <canvas id="blogfield" aria-hidden="true"></canvas>
+  <div class="posts">
+    <h2>Blog</h2>
+    <div id="posts"></div>
+    <a class="post" href="assets/gig-economy-case-study.pdf"><span>October 2026, PDF</span><b>Who really wins in India's gig economy?</b>Platforms, drivers, customers and restaurants, compared.</a>
+  </div>
+</section>
+
+<section class="band cv" id="resume">
+  <h2>Pick a skill, see the proof</h2>
+  <div class="two">
+    <p class="lead">My resume is a page you can explore. Choose a skill and it shows where I've used it.</p>
+    <div class="cvgo"><div class="chips" id="chips"></div><p class="acts"><a class="btn" href="resume.html">Explore my resume</a><a href="assets/Sai-Shashank-Resume.pdf">See the one-page PDF</a></p></div>
+  </div>
+</section>
+
+<section class="band" id="about">
+  <h2>Off the clock</h2>
+  <div class="about">
+    <div>
+      <p class="lead">I'm in my third year of IT at IIIT Allahabad, and I spend most of it on backends and the odd competitive programming contest.</p>
+      <p>Off the laptop, it's mostly Minecraft, so this site has a Minecraft theme you can walk around in. On campus I'm part of the logistics team for Aporksha and the PR team for Effervescence. Next, I'm starting a video series about my road to a tech internship, wrong turns included.</p>
+      <p class="acts"><a class="btn" id="swap2" href="minecraft.html">Switch to Minecraft</a><a href="https://www.instagram.com/sxa_shank/">Follow on Instagram</a></p>
+    </div>
+    <div class="snaps">
+      <img src="assets/arms.webp" width="1165" height="831" loading="lazy" alt="Sai Shashank from behind, arms wide, facing a snowy valley beside prayer flags">
+      <img src="assets/face.webp" width="472" height="629" loading="lazy" alt="Sai Shashank smiling in glasses and a white polo">
+      <img src="assets/snow.webp" width="1158" height="1559" loading="lazy" alt="Sai Shashank standing on snow with the sun behind">
+      <img src="assets/cafe.webp" width="1158" height="2083" loading="lazy" alt="Sai Shashank leaning on a cafe counter in a white jacket">
+    </div>
+  </div>
+  <div class="stats" id="stats"></div>
+</section>
+
+<section class="band jobs" id="experience">
+  <h2>Experience</h2>
+  <div><p class="when">June 2026 to now</p><h3>Backend Engineer Intern, Adainsys</h3><p>I work on a multi-tenant ERP for finance teams in FastAPI and PostgreSQL: double-entry accounting, role-based access, two-person approvals, and keeping each client's data separate.</p></div>
+  <div><p class="when">December 2026, in progress</p><h3>Judicex intake demo, team project</h3><p>A case draft that fills itself in while a lawyer and client talk. I wrote the step that extracts each field with its source and flags missing dates and conflicts. It extends the open-source <a href="https://github.com/JustVugg/judicex">Judicex</a>; see <a href="https://github.com/Sxashank/judicex">our fork</a>.</p></div>
+</section>
+</main>
+<footer class="band" id="contact"><h2>Got an internship or a hard data problem?</h2><p class="acts"><a class="btn" href="mailto:saishashankyandra@gmail.com">Email me</a><a href="https://github.com/Sxashank">GitHub</a><a href="https://www.linkedin.com/in/sai-shashank-1485b1322/">LinkedIn</a><a href="https://www.instagram.com/sxa_shank/">Instagram</a></p></footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>

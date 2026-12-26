@@ -1,0 +1,56 @@
+:root{--night:#101a17;--moss:#1d3029;--leaf:#4f8a5b;--sand:#f4ead6;--fire:#ff7a1f;--water:#5cc8f2;--ash:#2a2422;--show:"Big Shoulders",Impact,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--night);color:var(--sand);font:18px/1.5 Figtree,system-ui,sans-serif}
+a{color:inherit;text-underline-offset:.2em}
+header{display:flex;justify-content:space-between;gap:20px;padding:8px max(4vw,16px);font-weight:600}
+header a{padding:12px 0}
+main{max-width:1120px;margin:auto;padding:12px max(4vw,16px) 90px}
+h1{font:900 clamp(64px,11vw,132px)/.85 var(--show);margin:12px 0 18px}
+h2{font:900 clamp(36px,5vw,56px)/1 var(--show);margin:0}
+p{max-width:60ch;margin:14px 0 0;text-wrap:pretty}
+.lead{font-size:clamp(19px,1.8vw,23px)}
+.how{margin:22px 0 0;padding-left:1.3em;display:grid;gap:6px;max-width:64ch}
+.setup,.hud,.go{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-top:26px}
+.setup{justify-content:space-between}
+.pick{display:flex;flex-wrap:wrap;gap:8px}
+button{font:600 16px/1.2 Figtree,sans-serif;min-height:44px;padding:8px 16px;border:2px solid #6f8a7e;border-radius:8px;background:none;color:inherit;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--sand)}
+button[aria-pressed=true]{background:var(--sand);color:var(--night);border-color:var(--sand)}
+button:disabled{opacity:.45;cursor:default}
+.main{background:var(--fire);border-color:var(--fire);color:#1b0c02;font-weight:700;font-size:18px;padding:12px 26px}
+:focus-visible{outline:3px solid var(--water);outline-offset:2px}
+.hud{padding-top:20px;border-top:2px solid #2f473e}
+.hud p{margin:0;font:800 30px/1 var(--show);min-width:6.2em}
+#points{display:flex;gap:5px;flex:1}
+#points i{width:20px;height:28px;border-radius:4px 4px 10px 10px;background:var(--water);clip-path:inset(0);transition:clip-path .2s}
+#points i::after{content:""}
+.boards{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,4vw,48px);margin-top:22px}
+.boards h3{margin:0 0 4px;font:800 28px/1 var(--show)}
+.boards p{margin:0 0 10px;font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;touch-action:manipulation}
+.cell{aspect-ratio:1;min-height:0;padding:0;border:0;border-radius:4px;background:var(--leaf);position:relative;overflow:hidden;transition:background .25s}
+.cell::before{content:"";position:absolute;inset:18%;background:#ffffff14;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.cell:nth-child(3n)::before{inset:26% 14% 12%}
+.cell.no{background:#7fb98a}.cell.no::before{background:#1c3a2570}
+.cell.yes{background:var(--fire);animation:lick .5s infinite alternate}
+.cell.was{background:#a5562a}
+.cell.wet{box-shadow:inset 0 0 0 3px var(--water)}
+.cell.aim{outline:2px solid var(--sand);outline-offset:-2px;z-index:1}
+.cell.fire{background:var(--fire)}.cell.gone{background:#0a0807}.cell.gone::before,.cell.fire::before,.cell.yes::before{background:#0000}
+.cell i{position:absolute;inset:0;background:#ff3d00;opacity:0;pointer-events:none}
+.guess .cell i{opacity:var(--g,0)}
+@keyframes lick{to{background:#ffb02e}}
+#say{min-height:3em;font-weight:600}
+.go{margin-top:6px}
+.go label{display:flex;gap:10px;align-items:center;min-height:44px}
+.go input{width:22px;height:22px;accent-color:var(--fire)}
+#result{margin-top:34px;padding:clamp(20px,3vw,40px);background:var(--sand);color:var(--night);border-radius:12px}
+.score{display:grid;gap:12px;margin:22px 0 0;max-width:680px}
+.score div{display:grid;grid-template-columns:9.5em 1fr 3em;gap:12px;align-items:center}
+.score i{display:block;height:28px;border-radius:4px;background:#8b8272;min-width:3px}
+.score .you i{background:var(--fire)}.score .you{font-weight:700}
+.score b{text-align:right}
+#result .main{margin-top:24px}
+.about{margin-top:64px}
+@media(max-width:700px){.boards{grid-template-columns:1fr}.cell{border-radius:5px}#points i{width:16px;height:22px}.hud p{min-width:0}#points{flex-basis:60%}.score div{grid-template-columns:7.4em 1fr 2.6em;font-size:16px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
