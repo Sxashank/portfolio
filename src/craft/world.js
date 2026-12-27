@@ -107,15 +107,21 @@ function builds() {
   for (const [cx, hurt] of [[92, .7], [102, .25]]) for (let z = 51; z <= 77; z += 4) for (let i = -1; i <= 1; i++) { const x = cx + i * 3 + (z % 8 ? 1 : 0); if (x > 95 && x < 99) continue; const b = rnd(x, z, 12) < hurt; tree(x, z, 4 + (rnd(x, z, 13) * 3 | 0), b ? 0 : B.leaves, b ? B.char : B.log); }
 }
 export const DIAMOND = [30, 13, 27];
+// The name, in gold: one row on wide screens, two on tall ones. Writing it again first puts back what was there.
+let under;
+export function sign(tall) {
+  const area = f => { let i = 0; for (let x = 30; x <= 81; x++) for (let y = G + 1; y < H; y++) for (let z = 68; z <= 71; z++) f(x, y, z, i++); };
+  if (under) area((x, y, z, i) => set(x, y, z, under[i])); else { under = []; area((x, y, z) => under.push(get(x, y, z))); }
+  const rows = tall ? ['SHAS', 'HANK'] : ['SHASHANK'], up = G + (tall ? 8 : 9);
+  rows.forEach((w, r) => [...w].forEach((ch, i) => { const x0 = 56 - w.length * 3 + i * 6, y0 = up + (rows.length - 1 - r) * 9; for (let y = 0; y < 7; y++) for (let x = 0; x < 5; x++) if (FONT[ch][y * 5 + x] === '1') { set(x0 + x, y0 + 6 - y, 70, B.gold); set(x0 + x, y0 + 6 - y, 69, B.obsidian); } }));
+  const w = rows[0].length * 3; box(56 - w - 2, G + 1, 68, 56 + w, G + 2, 71, B.cobble); for (let x = 56 - w - 1; x <= 56 + w; x++) { const k = Math.abs(((x - 56) % 12 + 12) % 12 - 6), top = up - 2 - (k < 2 ? 0 : 0); for (let y = G + 3; y <= up - 1; y++) if (y >= top || k > 4 - Math.max(0, y - (up - 5))) { set(x, y, 69, B.stone); set(x, y, 70, y >= top ? B.cobble : B.stone); } } box(55, G + 1, 68, 57, G + 3, 71, 0);
+}
 export function generate(tall) {
   terrain();
   for (let i = 0; i < 260; i++) { const x = 4 + rnd(i, 1, 50) * (W - 8) | 0, z = 4 + rnd(i, 2, 50) * (D - 8) | 0; if (!free(x, z) || Math.abs(x - 56) < 34 && z > 60 && z < 71 || Math.abs(x - 56) < 8 + (z - 70) * -.6 + 24 && z >= 71 || get(x, ground(x, z), z) === B.sand) continue; z < 30 || rnd(i, 3) > .7 ? tree(x, z, 5 + rnd(i, 4) * 4 | 0, B.pine) : tree(x, z, 4 + rnd(i, 4) * 2 | 0); }
   path(56, 104, 56, 74); path(56, 90, 40, 90); path(56, 92, 90, 94); path(56, 66, 56, 44); path(36, 44, 76, 44); path(76, 44, 97, 56); path(36, 44, 20, 46); path(20, 46, 18, 72); path(28, 68, 20, 70); path(36, 60, 24, 70);
   builds();
-  // The name, in gold
-  const rows = tall ? ['SHAS', 'HANK'] : ['SHASHANK'], up = G + (tall ? 8 : 9);
-  rows.forEach((w, r) => [...w].forEach((ch, i) => { const x0 = 56 - w.length * 3 + i * 6, y0 = up + (rows.length - 1 - r) * 9; for (let y = 0; y < 7; y++) for (let x = 0; x < 5; x++) if (FONT[ch][y * 5 + x] === '1') { set(x0 + x, y0 + 6 - y, 70, B.gold); set(x0 + x, y0 + 6 - y, 69, B.obsidian); } }));
-  const w = rows[0].length * 3; box(56 - w - 2, G + 1, 68, 56 + w, G + 2, 71, B.cobble); for (let x = 56 - w - 1; x <= 56 + w; x++) { const k = Math.abs(((x - 56) % 12 + 12) % 12 - 6), top = up - 2 - (k < 2 ? 0 : 0); for (let y = G + 3; y <= up - 1; y++) if (y >= top || k > 4 - Math.max(0, y - (up - 5))) { set(x, y, 69, B.stone); set(x, y, 70, y >= top ? B.cobble : B.stone); } } box(55, G + 1, 68, 57, G + 3, 71, 0);
+  sign(tall);
   [[51, 91], [61, 91], [53, 78], [59, 78], [48, 44], [65, 44], [30, 47], [28, 72]].forEach(p => lampPost(...p));
   const [a, b, c] = DIAMOND; box(a - 1, G + 1, c - 1, a + 1, G + 3, c + 4, 0); set(a, G + 1, c - 1, B.diamond); set(a + 1, G + 2, c - 1, B.diamond); set(a - 1, G + 1, c, B.coal); set(a - 1, G + 3, c + 4, B.lamp);
 }

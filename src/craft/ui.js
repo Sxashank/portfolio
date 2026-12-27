@@ -21,7 +21,7 @@ export function makeUI(api) {
   let ac; const tone = (f, t, type = 'square', v = .05, at = 0) => { if (quiet) return; ac ??= new AudioContext(); const o = ac.createOscillator(), g = ac.createGain(), n = ac.currentTime + at; o.type = type; o.frequency.value = f; g.gain.setValueAtTime(v, n); g.gain.exponentialRampToValueAtTime(.0001, n + t); o.connect(g).connect(ac.destination); o.start(n); o.stop(n + t); };
   const crunch = (f, v = .22) => { if (quiet) return; ac ??= new AudioContext(); const n = ac.sampleRate * .16, b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 2; const s = ac.createBufferSource(), q = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = b; q.type = 'lowpass'; q.frequency.value = f; g.gain.value = v; s.connect(q).connect(g).connect(ac.destination); s.start(); };
   const click = () => tone(520, .07);
-  const mark = () => { $('xp').style.width = 100 * done.size / Object.keys(GOALS).length + '%'; $('level').textContent = done.size; $('goals').textContent = `Advancements ${done.size}/${Object.keys(GOALS).length}`; };
+  const mark = () => { $('xp').style.width = 100 * done.size / Object.keys(GOALS).length + '%'; $('level').textContent = done.size; $('goals').replaceChildren(el('span', 'Advancements', 'long'), el('span', 'Goals', 'short'), `\u00a0${done.size}/${Object.keys(GOALS).length}`); };
   function award(k) { if (done.has(k)) return; done.add(k); store.set('goals', [...done]); mark(); const t = el('div', null, 'toast'); t.append(el('b', 'Advancement made!'), GOALS[k][0]); $('toasts').append(t); setTimeout(() => t.remove(), 4200); [523, 659, 784, 1047].forEach((f, i) => tone(f, .22, 'triangle', .09, i * .09)); }
 
   /* Panels */
@@ -68,8 +68,8 @@ export function makeUI(api) {
   function foot(on) { onfoot = on; $('walk').textContent = on ? 'Stop walking' : 'Walk around'; $('cross').hidden = !on; $('labels').hidden = on; $('near').hidden = true; nearK = null; $('pad').hidden = !(on && api.touch); bar(); }
   $('walk').onclick = () => { const on = !onfoot; panel.hidden = true; open = null; api.pan(false); api.walk(on); foot(on); $('walk').blur(); if (on) { $('held').textContent = api.touch ? 'Drag to look. Tap to mine.' : 'WASD to walk, space to jump, click to mine, right-click to place'; } };
   $('sleep').onclick = () => { times++; const n = api.setTime(times); $('held').textContent = n; [392, 330, 262].forEach((f, i) => tone(f, .4, 'sine', .08, i * .16)); award('sleep'); };
-  $('goals').onclick = () => { click(); if (open === 'goals') return close(); open = 'goals'; show([el('h2', 'Advancements'), ...Object.entries(GOALS).map(([k, [n, d]]) => { const g = el('div', null, 'goal' + (done.has(k) ? ' ok' : '')), t = el('div'); t.append(el('b', n + (done.has(k) ? ' (done)' : '')), d); g.append(el('i'), t); return g; })]); };
-  const snd = () => { $('sound').textContent = quiet ? 'Sound off' : 'Sound on'; $('sound').setAttribute('aria-pressed', !quiet); }; $('sound').onclick = () => { quiet = !quiet; store.set('quiet', quiet); snd(); click(); };
+  $('goals').onclick = () => { click(); if (open === 'goals') return close(); open = 'goals'; show([el('h2', 'Advancements'), ...Object.entries(GOALS).map(([k, [n, d]]) => { const g = el('div', null, 'goal' + (done.has(k) ? ' ok' : '')), t = el('div'); t.append(el('b', n + (done.has(k) ? ' (done)' : '')), d); g.append(el('i'), t); return g; }), el('p', $('credit').textContent, 'dim')]); };
+  const snd = () => { $('sound').replaceChildren('Sound', el('span', quiet ? '\u00a0off' : '\u00a0on', 'long')); $('sound').setAttribute('aria-pressed', !quiet); }; $('sound').onclick = () => { quiet = !quiet; store.set('quiet', quiet); snd(); click(); };
   const leave = e => { e?.preventDefault?.(); document.exitPointerLock?.(); curtain(PRO, 'Switching to professional theme', '/'); }; $('back').onclick = e => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; leave(e); };
 
   /* Labels floating over the project buildings */
@@ -85,13 +85,28 @@ export function makeUI(api) {
   addEventListener('keyup', e => MAP[e.code] && api.press(MAP[e.code], 0)); addEventListener('blur', () => Object.values(MAP).forEach(k => api.press(k, 0)));
   addEventListener('hashchange', () => { const k = location.hash.slice(1); if (k !== cur && (P[k] || PLACES.some(p => p[0] === k))) go(k); });
   const tour = d => { const i = PLACES.findIndex(p => p[0] === (P[cur] ? 'projects' : cur)); go(PLACES[(i + d + PLACES.length) % PLACES.length][0]); };
-  if (api.touch) for (const [t, k, s] of [['Up', 'w', 'left:80px;bottom:276px'], ['Left', 'a', 'left:16px;bottom:212px'], ['Down', 's', 'left:80px;bottom:212px'], ['Right', 'd', 'left:144px;bottom:212px'], ['Jump', 'jump', 'right:16px;bottom:276px'], ['Place', 0, 'right:16px;bottom:212px'], ['Mine', 1, 'right:80px;bottom:212px']]) { const b = el('button', t); b.type = 'button'; b.style.cssText = s; if (typeof k === 'string') { b.onpointerdown = e => { b.setPointerCapture(e.pointerId); api.press(k, 1); }; b.onpointerup = b.onpointercancel = () => api.press(k, 0); } else b.onclick = () => hand(k ? 0 : 2); $('pad').append(b); }
+  if (api.touch) for (const [t, k] of [['Up', 'w'], ['Left', 'a'], ['Down', 's'], ['Right', 'd'], ['Jump', 'jump'], ['Place', 0], ['Mine', 1]]) { const b = el('button', t, t.toLowerCase()); b.type = 'button'; if (typeof k === 'string') { b.onpointerdown = e => { b.setPointerCapture(e.pointerId); api.press(k, 1); }; b.onpointerup = b.onpointercancel = () => api.press(k, 0); } else b.onclick = () => hand(k ? 0 : 2); $('pad').append(b); }
   function hand(button) { if (button === 2) { if (api.place(PALETTE[held])) { crunch(900); if (++placed === 10) award('build'); } } else if (button === 0) { const id = api.mine(); if (id) { crunch([B.stone, B.cobble, B.gold, B.iron, B.diamond, B.obsidian, B.quartz].includes(id) ? 2600 : 1100); award('mine'); if (id === B.diamond) award('diamond'); } } }
 
   mark(); snd(); bar(); $('held').textContent = 'Spawn';
-  const c = el('p', 'Fan-made theme with original textures. Not an official Minecraft product, and not approved by or associated with Mojang or Microsoft.', 'credit'); $('ui').append(c);
+
+  /* Upright phones get one tip about turning sideways. Closing it, or turning, puts it away for good. */
+  const tip = $('turn'), tall = matchMedia('(orientation:portrait)'), putAway = () => { tip.hidden = true; store.set('turned', true); };
+  if (!store.get('turned')) {
+    const turnIt = async () => { const late = new Promise((_, no) => setTimeout(no, 2500)), turn = async () => { await document.documentElement.requestFullscreen(); await screen.orientation.lock('landscape'); }; try { await Promise.race([turn(), late]); } catch { if (document.fullscreenElement) document.exitFullscreen(); $('turntext').textContent = 'Your browser can’t turn it for you. Turn the phone by hand, and switch off rotation lock if nothing happens.'; turner.remove(); } };
+    const turner = btn('Turn it for me', turnIt, 'mc go'), can = document.fullscreenEnabled && screen.orientation?.lock;
+    tip.querySelector('.acts').append(...(can ? [turner] : []), btn('Stay upright', putAway)); tip.hidden = false; tall.addEventListener('change', () => { if (!tall.matches) putAway(); });
+  }
   return { open: go, tour, hand, scroll: d => { held = (held + d + 8) % 8; bar(); }, walked: () => { if (++steps > 40) award('walk'); },
     near: k => { if (k === nearK) return; nearK = k; $('near').hidden = !k; if (k) { const n = P[k]?.name || PLACES.find(p => p[0] === k)[1]; $('near').replaceChildren(api.touch ? btn('Open ' + n, () => go(k)) : `Press E to open ${n}`); } },
-    labels: project2d => { const on = cur === 'projects' && !onfoot && open !== 'goals'; tags.forEach(t => { const p = on && project2d(t.at); t.b.style.visibility = p ? '' : 'hidden'; if (p) t.b.style.transform = `translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px) translate(-50%,-100%)`; }); },
+    // Tags stay on screen and clear of the buttons
+    labels: project2d => {
+      const on = cur === 'projects' && !onfoot && open !== 'goals';
+      for (const t of tags) {
+        const p = on && project2d(t.at); t.b.style.visibility = p ? '' : 'hidden'; if (!p) continue;
+        const w = t.b.offsetWidth / 2 + 4, x = Math.min(innerWidth - w, Math.max(w, p[0])), y = Math.max(p[1], 62 + t.b.offsetHeight);
+        t.b.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`;
+      }
+    },
     ready: () => { $('ui').hidden = false; $('load').classList.add('gone'); setTimeout(() => $('load').remove(), 900); const k = location.hash.slice(1); if (k && (P[k] || PLACES.some(p => p[0] === k))) go(k); else { seen.add('home'); store.set('seen', [...seen]); } } };
 }

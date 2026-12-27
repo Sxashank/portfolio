@@ -5,7 +5,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { S, LAYER as L, METAL, paint, icon } from './textures.js';
-import { W, D, H, SEA, G, CH, BLOCKS, B, PLOT, get, set, ground, generate, mesh, boxMesh, cast } from './world.js';
+import { W, D, H, SEA, G, CH, BLOCKS, B, PLOT, get, set, ground, generate, sign, mesh, boxMesh, cast } from './world.js';
 import { makeUI } from './ui.js';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, touch = matchMedia('(pointer: coarse)').matches;
@@ -18,7 +18,7 @@ let renderer;
 try { renderer = new THREE.WebGLRenderer({ canvas, powerPreference: 'high-performance', antialias: false }); }
 catch { document.getElementById('stage').textContent = "This browser can't draw 3D. The professional theme has everything."; document.getElementById('bail').hidden = false; throw new Error('WebGL is not available'); }
 await step(8, 'Painting blocks'); const tex = paint();
-await step(30, 'Raising mountains'); const tall = portrait(); generate(tall);
+await step(30, 'Raising mountains'); let tall = portrait(); generate(tall);
 
 /* Scene and block material */
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(60, 1, .1, 700);
@@ -99,10 +99,10 @@ composer.addPass(new RenderPass(scene, camera)); composer.addPass(bloom); compos
 
 /* Places the camera can visit */
 export const STOPS = {
-  home: { eye: [56, 14.5, 107], look: [56, 18.5, 70], wide: 1.05 }, projects: { eye: [64, 41, 80], look: [64, 12, 42], wide: 1.8 }, research: { eye: [95, 27, 88.5], look: [96.5, 10, 62], wide: 1.2 }, resume: { eye: [18, 15.5, 55], look: [17.5, 14, 40], wide: 1.35 },
+  home: { eye: [56, 14.5, 107], look: [56, 18.5, 70], wide: 1.05 }, projects: { eye: [64, 41, 80], look: [64, 12, 42], wide: 1, tall: [64, 96, 112] }, research: { eye: [95, 27, 88.5], look: [96.5, 10, 62], wide: 1.2 }, resume: { eye: [18, 15.5, 55], look: [17.5, 14, 40], wide: 1.35 },
   about: { eye: [17.5, 16.2, 86], look: [17.5, 14, 65], wide: 1.35 }, blog: { eye: [94.5, 15, 104], look: [94.5, 14, 90], wide: 1.4 }, contact: { eye: [74.5, 15, 104], look: [74.5, 15, 90], wide: 1.3 }, craft: { eye: [35, 15.5, 101], look: [38.5, 12.6, 92], wide: 1.25 } };
 for (const [k, [x, z]] of Object.entries(PLOT)) STOPS[k] = { eye: z > 45 ? [x + 5, G + 10, z + 15.5] : [x + 10, G + 12, z + 17], look: [x + .5, G + (k === 'fireline' ? 8 : 4.5), z], wide: 1.3 };
-const pose = k => { const s = STOPS[k], look = V(...s.look), eye = V(...s.eye), f = portrait() ? s.wide * (k === 'home' ? 1.15 : 1) : innerWidth / innerHeight < 1.35 ? 1.12 : 1; return { look, eye: eye.sub(look).multiplyScalar(f).add(look) }; };
+const pose = k => { const s = STOPS[k], look = V(...s.look), eye = V(...(portrait() && s.tall || s.eye)), f = portrait() ? s.wide * (k === 'home' ? 1.15 : 1) : innerWidth / innerHeight < 1.35 ? 1.12 : 1; return { look, eye: eye.sub(look).multiplyScalar(f).add(look) }; };
 let here = 'home', walking = false, flight = null; const eye = pose('home').eye, look = pose('home').look, mouse = { x: 0, y: 0, sx: 0, sy: 0 }, shift = { x: 0, y: 0, tx: 0, ty: 0 };
 export function fly(k, fast) {
   here = k; const to = pose(k), d = eye.distanceTo(to.eye); if (calm || fast) { eye.copy(to.eye); look.copy(to.look); flight = null; return; }
@@ -126,7 +126,8 @@ const dir = V(0, 0, 0), sight = () => { camera.getWorldDirection(dir); return ca
 export function mine() { const s = walking && sight(); if (!s || s.hit[1] < 2) return 0; const id = get(...s.hit), c = tint(id); change(...s.hit, 0); for (let i = 0; i < 14; i++) bits.push({ p: V(s.hit[0] + Math.random(), s.hit[1] + Math.random(), s.hit[2] + Math.random()), v: V((Math.random() - .5) * 4, Math.random() * 4, (Math.random() - .5) * 4), t: .8, c }); while (bits.length > 80) bits.shift(); return id; }
 export function place(id) { const s = walking && sight(); if (!s) return false; const [x, y, z] = s.before; if (get(x, y, z) || x < 0 || z < 0 || x >= W || z >= D || y >= H) return false; set(x, y, z, id); if (blocked(P.p)) { set(x, y, z, 0); return false; } change(x, y, z, id); return true; }
 export const press = (k, v) => { keys[k] = v; };
-export const pan = on => { const wide = innerWidth > 900; shift.tx = on && wide ? .19 : 0; shift.ty = on && !wide ? .22 : 0; };
+const sheet = matchMedia('(max-width:900px) and (orientation:portrait)'); let panned = false;   // panels open from the bottom here, and at the side everywhere else
+export const pan = on => { panned = on; shift.tx = on && !sheet.matches ? .19 : 0; shift.ty = on && sheet.matches ? .22 : 0; };
 
 /* Pointer: click a build, look around on foot */
 let down = null; const ray = new THREE.Raycaster();
@@ -139,7 +140,8 @@ function pick(e) { ray.setFromCamera({ x: e.clientX / innerWidth * 2 - 1, y: 1 -
 let wheel = 0; canvas.addEventListener('wheel', e => { e.preventDefault(); if (walking) return ui.scroll(Math.sign(e.deltaY)); if (flight) return; wheel += e.deltaY; if (Math.abs(wheel) > 90) { ui.tour(Math.sign(wheel)); wheel = 0; } }, { passive: false });
 
 /* Frame loop */
-let ratio = 1, level = 0; const size = () => { ratio = Math.min(devicePixelRatio, [1.5, 1.1, .85][level]); camera.aspect = innerWidth / innerHeight; camera.fov = portrait() ? 74 : 58; camera.updateProjectionMatrix(); renderer.setPixelRatio(ratio); renderer.setSize(innerWidth, innerHeight, false); composer.setPixelRatio(ratio); composer.setSize(innerWidth, innerHeight); if (!walking) fly(here, true); }; size(); addEventListener('resize', size);
+const resign = () => { tall = portrait(); sign(tall); for (let x = 1; x <= 5; x++) remesh(x, 4); while (blocked(P.p) && P.p.y < H) P.p.y++; sun.shadow.needsUpdate = true; };
+let ratio = 1, level = 0; const size = () => { if (portrait() !== tall) resign(); pan(panned); ratio = Math.min(devicePixelRatio, [1.5, 1.1, .85][level]); camera.aspect = innerWidth / innerHeight; camera.fov = portrait() ? 74 : 58; camera.updateProjectionMatrix(); renderer.setPixelRatio(ratio); renderer.setSize(innerWidth, innerHeight, false); composer.setPixelRatio(ratio); composer.setSize(innerWidth, innerHeight); if (!walking) fly(here, true); }; size(); addEventListener('resize', size); addEventListener('orientationchange', () => setTimeout(size, 300));   // iPhones can report the old size at first
 const q = new THREE.Quaternion(), sc = V(1, 1, 1), po = V(0, 0, 0), col = new THREE.Color(), clock = new THREE.Clock(); let T = 0, slow = 0, frames = 0, zoneMix = V(1, 1, 1);
 export const stats = () => ({ frames, T, level, calls: renderer.info.render.calls, tris: renderer.info.render.triangles, here, walking, p: P.p.toArray() });
 function frame() {
@@ -165,7 +167,7 @@ function frame() {
   // everything that moves
   wn.offset.set(T * .03, T * .045); portal.material.uniforms.t.value = T; me.position.y = G + 1 + 0; head.rotation.y = walking ? 0 : mouse.sx * .5; head.rotation.x = mouse.sy * .2; arms[0].rotation.x = Math.sin(T * 1.6) * .08; arms[1].rotation.z = here === 'home' ? 2.5 + Math.sin(T * 7) * .28 * Math.max(0, Math.sin(T * .7)) : .06; if (here !== 'home') arms[1].rotation.z = .06;
   book.position.y = G + 3.6 + Math.sin(T * 1.3) * .16; book.rotation.y = Math.sin(T * .5) * .12; beam.material.opacity = .28 + Math.sin(T * 2) * .06;
-  cl.forEach((c, i) => clouds.setMatrixAt(i, M.compose(po.set((c.x + T * 1.1 + 200) % 420 - 160, c.y, c.z), q, sc.set(c.w, 2.2, c.d)))); clouds.instanceMatrix.needsUpdate = true;
+  cl.forEach((c, i) => clouds.setMatrixAt(i, M.compose(po.set((c.x + T * 1.1 + 200) % 420 - 160, c.y, c.z), q, sc.set(c.w, 2.2, c.d)))); clouds.instanceMatrix.needsUpdate = true; clouds.visible = camera.position.y < 50;   // looking down from above, they would only hide the village
   for (let i = 0; i < FN; i++) { const s = spots[i * 7 % spots.length], life = (T * (.7 + i % 5 * .12) + i * .37) % 1, w = (1 - life) * .78; po.set(s[0] + Math.sin(i * 9 + T * 2) * .25, s[1] + life * 2.1, s[2] + Math.cos(i * 5 + T * 2) * .25); flames.setMatrixAt(i, M.compose(po, q, sc.setScalar(Math.max(.01, w)))); flames.setColorAt(i, col.setRGB(3.2 - life, 1.5 - life * 1.25, .35 - life * .3)); } flames.instanceMatrix.needsUpdate = flames.instanceColor.needsUpdate = true;
   for (let i = 0; i < 60; i++) { const s = spots[i * 13 % spots.length], life = (T * .13 + i * .17) % 1; smoke.setMatrixAt(i, M.compose(po.set(s[0] + life * 5, s[1] + 2 + life * 14, s[2] - life * 3), q, sc.setScalar(.3 + Math.sin(life * Math.PI) * .9))); } smoke.instanceMatrix.needsUpdate = true;
   motes.forEach((m, i) => { const l = (T * m.s * .4 + i * .13) % 1; mote.setMatrixAt(i, M.compose(po.set(74.5 + Math.sin(m.a) * 3, G + 1 + (i % 9) * .85 + l, 90.5 + (1 - l) * 3 * Math.cos(m.a)), q, sc.setScalar(1 - l))); }); mote.instanceMatrix.needsUpdate = true;
