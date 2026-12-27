@@ -21,8 +21,8 @@ const noise = (x, z, q, s) => { const a = x / q, b = z / q, i = Math.floor(a), j
 export const ground = (x, z) => { for (let y = H - 1; y > 0; y--) { const b = get(x, y, z); if (b && !BLOCKS[b].see && b !== B.log) return y; } return 0; };
 
 // Flat ground: x, z, half width, half depth
-const PLOTS = [[56, 70, 27, 3], [56, 44, 29, 17], [97, 64, 10, 17], [17, 42, 9, 9], [17, 68, 10, 8], [94, 92, 9, 7], [74, 92, 7, 7], [38, 92, 7, 7], [56, 94, 9, 10]];
-export const PLOT = { fireline: [74, 36], meenmora: [38, 36], meeting: [56, 36], ids: [38, 52], vault: [56, 52], civic: [74, 52] };
+const PLOTS = [[92, 37, 7, 6], [56, 70, 27, 3], [56, 44, 29, 17], [97, 64, 10, 17], [17, 42, 9, 9], [17, 68, 10, 8], [94, 92, 9, 7], [74, 92, 7, 7], [38, 92, 7, 7], [56, 94, 9, 10]];
+export const PLOT = { rewind: [92, 36], fireline: [74, 36], meenmora: [38, 36], meeting: [56, 36], ids: [38, 52], vault: [56, 52], civic: [74, 52] };
 
 const FONT = { S: '11111100001000011111000010000111111', H: '10001100011000111111100011000110001', A: '01110100011000111111100011000110001', N: '10001110011010110101100111000110001', K: '10001100101010011000101001001010001' };
 function terrain() {
@@ -83,6 +83,10 @@ function builds() {
   { // CivicLens: a road with one pothole, a street lamp and a house
     const [x, z] = PLOT.civic; box(x - 8, G, z + 1, x + 7, G, z + 4, B.road); for (let i = -7; i < 7; i += 4) box(x + i, G, z + 2, x + i + 1, G, z + 2, B.white); box(x - 1, G, z + 2, x + 1, G, z + 3, 0); box(x - 1, G - 1, z + 2, x + 1, G - 1, z + 3, B.gravel); set(x, G, z + 3, B.gravel);
     set(x - 3, g, z + 3, B.red); set(x + 3, g, z + 2, B.red); box(x - 4, g, z - 4, x + 2, g + 3, z - 1, B.bricks); box(x - 3, g, z - 3, x + 1, g + 3, z - 2, 0); box(x - 5, g + 4, z - 5, x + 3, g + 4, z, B.planks); box(x - 3, g + 5, z - 4, x + 1, g + 5, z - 1, B.planks); set(x - 3, g + 1, z - 1, B.glass); set(x + 1, g + 1, z - 1, B.glass); box(x - 1, g, z - 1, x - 1, g + 1, z - 1, 0); set(x - 1, g + 2, z - 1, B.lamp); box(x + 5, g, z, x + 5, g + 4, z, B.iron); set(x + 5, g + 5, z, B.lamp);
+  }
+  { // Rewind: a flight recorder, with the drop in lava and the head above it
+    const [x, z] = PLOT.rewind; for (const a of [-4, 4]) box(x + a, g, z - 1, x + a, g, z + 1, B.iron); box(x - 6, g + 1, z - 2, x + 6, g + 8, z + 1, B.red); box(x - 5, g + 2, z + 2, x + 5, g + 7, z + 2, B.obsidian); box(x - 6, g + 1, z + 2, x + 6, g + 1, z + 2, B.red); box(x - 6, g + 8, z + 2, x + 6, g + 8, z + 2, B.red); for (const a of [-6, 6]) box(x + a, g + 2, z + 2, x + a, g + 7, z + 2, B.red);
+    box(x - 4, g + 5, z + 2, x - 2, g + 5, z + 2, B.quartz); box(x - 1, g + 6, z + 2, x, g + 6, z + 2, B.quartz); box(x + 1, g + 3, z + 2, x + 1, g + 6, z + 2, B.lava); box(x + 2, g + 3, z + 2, x + 4, g + 3, z + 2, B.quartz); set(x + 1, g + 9, z + 2, B.gold); set(x + 1, g + 10, z + 2, B.lamp); for (const a of [-5, 5]) set(x + a, g + 9, z, B.lamp);
   }
   { // Resume: a small hall of books
     const x = 17, z = 40; box(x - 6, G, z - 5, x + 6, G, z + 5, B.quartz); for (const a of [-6, -2, 2, 6]) { box(x + a, g, z - 5, x + a, g + 6, z - 5, B.quartz); if (Math.abs(a) > 3) box(x + a, g, z + 5, x + a, g + 6, z + 5, B.quartz); }

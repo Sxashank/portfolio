@@ -16,6 +16,15 @@ function kit() {
 const puff = (shape, depth, bevel) => { const geo = new THREE.ExtrudeGeometry(shape, { depth, bevelThickness: bevel, bevelSize: bevel, bevelOffset: -bevel, bevelSegments: 10, curveSegments: 40 }); geo.translate(0, 0, -depth / 2); return geo; };
 
 export const OBJECTS = {
+  recorder() {
+    const { g, box, ball } = kit(), at = [[-.36, .1], [-.2, .1], [-.1, .17], [.06, .17], [.13, -.17], [.36, -.17]], z = .19;
+    box(1.06, .74, .3, '#ff5b1f', 0, 0, 0, .1); box(.9, .56, .05, 'navy', 0, 0, .15, .05); for (const x of [-.34, .34]) box(.2, .09, .22, 'navy', x, -.4, 0, .03);
+    for (const x of [-.24, .24]) box(.06, .13, .08, 'navy', x, .41, 0, .02); box(.56, .06, .08, 'navy', 0, .48, 0, .03);
+    at.slice(1).forEach(([x, y], i) => { const [a, b] = at[i], lost = i === 3, w = lost ? .05 : .028, m = box(Math.hypot(x - a, y - b) + w, w, .03, lost ? '#ff5b1f' : 'white', (x + a) / 2, (y + b) / 2, z, w / 2); m.rotation.z = Math.atan2(y - b, x - a); });
+    const head = new THREE.Group(); g.add(head); box(.014, .5, .014, 'gold', 0, 0, z + .03, .006, head); ball(.036, 'gold', 0, .25, z + .03, head);
+    // The head runs back from the end to the drop, waits there, then goes to the end again
+    return { g, turn: -.32, tick: t => { const c = t % 5, k = c < 1.2 ? c / 1.2 : c < 3.8 ? 1 : 1 - (c - 3.8) / 1.2; head.position.x = .38 - .32 * k * k * (3 - 2 * k); } };
+  },
   flame() {
     const { g, add } = kit(), tongue = s => { const p = new THREE.Shape(), v = (x, y) => [x * s, y * s]; p.moveTo(...v(.02, .5)); p.bezierCurveTo(...v(.2, .3), ...v(.36, .1), ...v(.31, -.16)); p.bezierCurveTo(...v(.26, -.42), ...v(-.26, -.42), ...v(-.31, -.14)); p.bezierCurveTo(...v(-.34, .02), ...v(-.24, .1), ...v(-.2, .24)); p.bezierCurveTo(...v(-.15, .16), ...v(-.11, .13), ...v(-.07, .13)); p.bezierCurveTo(...v(-.09, .26), ...v(-.06, .4), ...v(.02, .5)); return p; };
     const out = add(puff(tongue(1.02), .1, .055), 'red', 0, .05, 0), mid = add(puff(tongue(.66), .08, .045), 'gold', .01, -.07, .1), core = add(puff(tongue(.34), .05, .03), '#fff1c9', .015, -.15, .19);

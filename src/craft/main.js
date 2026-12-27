@@ -99,7 +99,7 @@ composer.addPass(new RenderPass(scene, camera)); composer.addPass(bloom); compos
 
 /* Places the camera can visit */
 export const STOPS = {
-  home: { eye: [56, 14.5, 107], look: [56, 18.5, 70], wide: 1.05 }, projects: { eye: [56, 38, 77], look: [56, 11, 42], wide: 1.55 }, research: { eye: [95, 27, 88.5], look: [96.5, 10, 62], wide: 1.2 }, resume: { eye: [18, 15.5, 55], look: [17.5, 14, 40], wide: 1.35 },
+  home: { eye: [56, 14.5, 107], look: [56, 18.5, 70], wide: 1.05 }, projects: { eye: [64, 41, 80], look: [64, 12, 42], wide: 1.8 }, research: { eye: [95, 27, 88.5], look: [96.5, 10, 62], wide: 1.2 }, resume: { eye: [18, 15.5, 55], look: [17.5, 14, 40], wide: 1.35 },
   about: { eye: [17.5, 16.2, 86], look: [17.5, 14, 65], wide: 1.35 }, blog: { eye: [94.5, 15, 104], look: [94.5, 14, 90], wide: 1.4 }, contact: { eye: [74.5, 15, 104], look: [74.5, 15, 90], wide: 1.3 }, craft: { eye: [35, 15.5, 101], look: [38.5, 12.6, 92], wide: 1.25 } };
 for (const [k, [x, z]] of Object.entries(PLOT)) STOPS[k] = { eye: z > 45 ? [x + 5, G + 10, z + 15.5] : [x + 10, G + 12, z + 17], look: [x + .5, G + (k === 'fireline' ? 8 : 4.5), z], wide: 1.3 };
 const pose = k => { const s = STOPS[k], look = V(...s.look), eye = V(...s.eye), f = portrait() ? s.wide * (k === 'home' ? 1.15 : 1) : innerWidth / innerHeight < 1.35 ? 1.12 : 1; return { look, eye: eye.sub(look).multiplyScalar(f).add(look) }; };

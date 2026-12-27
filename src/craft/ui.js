@@ -9,7 +9,7 @@ const link = (t, href, go) => { const a = el('a', t, go ? 'mc go' : 'mc'); a.hre
 const P = Object.fromEntries(PROJECTS.map(p => [p.id, p]));
 const PLACES = [['home', 'Spawn', 'grass_top', 'grass_side'], ['projects', 'Projects', 'planks', 'bricks'], ['research', 'Research', 'log_top', 'char'], ['resume', 'Resume', 'planks', 'books'], ['about', 'About me', 'red', 'red'], ['blog', 'Blog', 'white', 'white'], ['contact', 'Contact', 'obsidian', 'obsidian'], ['craft', 'Crafting table', 'craft_top', 'craft_side']];
 const PALETTE = ['grass', 'planks', 'bricks', 'quartz', 'gold', 'glass', 'lamp', 'red'].map(n => B[n]);
-const GOALS = { walk: ['First steps', 'Walk around the island'], visit: ['Cartographer', 'Visit all 8 places'], mine: ['Dig in', 'Mine a block'], build: ['Architect', 'Place 10 blocks'], sleep: ['Sweet dreams', 'Sleep to change the time of day'], craft: ['Junior engineer', 'Craft one of my projects'], master: ['Master crafter', 'Craft all 6 projects'], diamond: ['Diamonds!', 'Find the ore in the mountain, behind the library'] };
+const GOALS = { walk: ['First steps', 'Walk around the island'], visit: ['Cartographer', 'Visit all 8 places'], mine: ['Dig in', 'Mine a block'], build: ['Architect', 'Place 10 blocks'], sleep: ['Sweet dreams', 'Sleep to change the time of day'], craft: ['Junior engineer', 'Craft one of my projects'], master: ['Master crafter', 'Craft all 7 projects'], diamond: ['Diamonds!', 'Find the ore in the mountain, behind the library'] };
 const TIPS = ['Tip: press the number keys to travel between places.', 'Tip: the crafting table builds my real projects from their real parts.', 'Tip: there are diamonds in the mountain.', 'Tip: sleep to see the island at sunset and at night.'];
 
 const store = { get: k => { try { return JSON.parse(localStorage.getItem('craft-' + k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem('craft-' + k, JSON.stringify(v)); } catch {} } };
@@ -47,7 +47,7 @@ export function makeUI(api) {
   }
   const read = p => { click(); show([el('h2', p.title), el('p', p.date, 'dim'), ...p.body.map(t => t.startsWith('## ') ? el('h3', t.slice(3)) : el('p', t)), acts(btn('Back to the notice board', () => info('blog')))]); };
   const PANELS = {
-    projects: () => { const a = acts(...PROJECTS.map(p => btn(p.name, () => go(p.id)))); return [el('h2', 'Six builds'), el('p', 'Each building is a real project. Click one to go inside the details.'), a]; },
+    projects: () => { const a = acts(...PROJECTS.map(p => btn(p.name, () => go(p.id)))); return [el('h2', 'Seven builds'), el('p', 'Each building is a real project. Click one to go inside the details.'), a]; },
     research: () => { const bars = el('div', null, 'bars'); bars.append(...[['Hottest first', 100], ['Equal split', 78], ['One step ahead', 86], ['Our planner', 69, 'me']].map(([n, v, c]) => { const d = el('div', null, c), s = el('span'), i = el('i'); i.style.width = v + '%'; s.append(i); d.append(el('span', n), s, el('b', v)); return d; })); return [el('h2', 'Fighting a fire you can’t fully see'), el('p', 'Two forests, one budget. Every flight spent looking for fire is water not dropped. With two teammates, I studied when a central planner is worth it.'), el('p', 'Cells burned with a narrow, noisy camera, average of 40 runs. Lower is better.', 'dim'), bars, acts(link('Read the report', '/assets/wildfire-report.pdf', true), link('Play Fire Line', '/fire-line'))]; },
     resume: () => (book(), null),
     about: () => [el('h2', 'Hi, I’m Sai Shashank'), el('p', 'I’m in my third year of IT at IIIT Allahabad. I spend most of it on backends, and Minecraft is my favourite game, which is why you’re standing in this.'), el('p', 'On campus I’m part of the logistics team for Aporksha and the PR team for Effervescence. I’m also starting a video series about my road to a tech internship.'), acts(link('Follow on Instagram', LINKS.instagram, true))],
@@ -73,7 +73,7 @@ export function makeUI(api) {
   const leave = e => { e?.preventDefault?.(); document.exitPointerLock?.(); curtain(PRO, 'Switching to professional theme', '/'); }; $('back').onclick = e => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; leave(e); };
 
   /* Labels floating over the project buildings */
-  const tags = PROJECTS.map(p => { const b = btn(p.name, () => go(p.id), ''); $('labels').append(b); const [x, z] = PLOT[p.id]; return { b, at: [x + .5, G + { fireline: 18, ids: 14, meenmora: 13, meeting: 12, vault: 10, civic: 8 }[p.id], z] }; });
+  const tags = PROJECTS.map(p => { const b = btn(p.name, () => go(p.id), ''); $('labels').append(b); const [x, z] = PLOT[p.id]; return { b, at: [x + .5, G + { rewind: 13, fireline: 18, ids: 14, meenmora: 13, meeting: 12, vault: 10, civic: 8 }[p.id], z] }; });
 
   /* Keys and touch pad */
   const MAP = { KeyW: 'w', ArrowUp: 'w', KeyS: 's', ArrowDown: 's', KeyA: 'a', ArrowLeft: 'a', KeyD: 'd', ArrowRight: 'd', Space: 'jump', ShiftLeft: 'run' };

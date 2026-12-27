@@ -12,6 +12,9 @@ export const ENTRIES = [
     ['Cut API response times by 30% with query tuning, B-tree indexes and leaner serialization.', ['PostgreSQL', 'FastAPI']],
     ['Secured it with JWT sign-in, role-based access, maker-checker approvals and Row-Level Security that keeps each client’s data apart.', ['Security', 'PostgreSQL', 'ERP']],
     ['Delivered 50+ commits in 20+ pull requests, fixed 7 critical defects, automated Playwright tests, and guided 3 fellows through the ERP’s workflows.', ['Testing', 'Teamwork', 'ERP']] ] },
+  { type: 'Project', title: 'Rewind', role: 'Solo', when: 'December 2026', href: 'https://github.com/Sxashank/rewind', points: [
+    ['Finds the step where an AI agent lost its task by replaying it from every step. Right in 94% of 72 test failures, against 44% for Llama 3 as a judge.', ['Python', 'Machine learning', 'Simulation', 'React']],
+    ['Led to a fix that took Llama 3 from 37 to 78 of 96 new tasks right, beating a placebo rule (58).', ['Machine learning', 'Testing']] ] },
   { type: 'Project', title: 'Fire Line', role: 'Solo', when: '2026', href: '/fire-line', points: [
     ['A browser game where you fight two hidden wildfires, then compare your result with a planner that faces the same fires.', ['JavaScript', 'Simulation']],
     ['The planner samples 32 fires per choice and runs in a Web Worker, so the page never freezes.', ['JavaScript', 'Simulation']] ] },
