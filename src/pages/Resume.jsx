@@ -55,7 +55,7 @@ function Explore({ pick, setPick }) {
   );
 }
 
-const CONTACT = [['saishashankyandra@gmail.com', 'mailto:saishashankyandra@gmail.com'], ['github.com/Sxashank', 'https://github.com/Sxashank'], ['linkedin.com/in/sai-shashank-1485b1322', 'https://www.linkedin.com/in/sai-shashank-1485b1322/'], ['shashanks-portfolio-theta.vercel.app', 'https://shashanks-portfolio-theta.vercel.app']];
+const CONTACT = [['saishashankyandra@gmail.com', 'mailto:saishashankyandra@gmail.com'], ['github.com/Sxashank', 'https://github.com/Sxashank'], ['linkedin.com/in/sai-shashank-1485b1322', 'https://www.linkedin.com/in/sai-shashank-1485b1322/'], ['sai-shashank.vercel.app', 'https://sai-shashank.vercel.app']];
 /* The one-page version, which is also what prints and what the PDF is made from */
 const Paper = ({ hidden }) => (
   <main id="paper" hidden={hidden}><div className="sheet">
